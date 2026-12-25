@@ -5,11 +5,32 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:windows
+      - name: Paket installieren und prüfen
+        shell: pwsh
+        run: ./windows/test-package.ps1 (Get-Item dist-windows/*.msi)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: farbcode-loeser-windows
+          path: dist-windows/*.msi
+
   entwurf:
+    needs: windows
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,9 +44,13 @@ jobs:
       - run: npm run build:macos
       - name: Runde in der gebauten App spielen
         run: '"dist-macos/Farbcode-Löser.app/Contents/MacOS/farbcode-loeser" --smoke-test macos/smoke-test.js'
+      - uses: actions/download-artifact@v7
+        with:
+          name: farbcode-loeser-windows
+          path: dist-windows
       - name: Release-Entwurf anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" dist-macos/*.dmg dist/index.html
+          gh release create "$GITHUB_REF_NAME" dist-macos/*.dmg dist-windows/*.msi dist/index.html
           --draft --verify-tag --title "Farbcode-Löser ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md

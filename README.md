@@ -2,11 +2,13 @@
 
 Du denkst dir einen geheimen Code aus fünf verschiedenen von acht Farben aus. Das Programm schlägt Codes vor, du bewertest sie mit schwarzen und weißen Steinen, und es findet deinen Code in höchstens sieben Versuchen, im Mittel in 5,2.
 
-Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Deinen Code kannst du als Merkhilfe eintragen, dann steht er während der Runde immer oben und lässt sich ausblenden. Das ist freiwillig: Die Vorschläge richten sich allein nach deinen Bewertungen.
+Die App läuft im Browser oder als App für macOS und Windows, ohne Konto und ohne Server. Deinen Code kannst du als Merkhilfe eintragen, dann steht er während der Runde immer oben und lässt sich ausblenden. Das ist freiwillig: Die Vorschläge richten sich allein nach deinen Bewertungen.
 
 ## Starten
 
 **macOS-App:** `Farbcode-Loeser-<Version>-universal.dmg` aus dem Release öffnen und die App in den Ordner „Programme“ ziehen. Läuft ab macOS 14 auf Apple Silicon und Intel. Die App ist noch nicht von Apple notarisiert; was beim ersten Start zu tun ist, steht in der [Anleitung für macOS](docs/macos.md).
+
+**Windows-App:** `Farbcode-Loeser-<Version>-x64.msi` aus dem Release doppelklicken, danach steht „Farbcode-Löser“ im Startmenü. Für Windows 11, ohne Administratorrechte. Das Paket ist nicht signiert; was bei einer Warnung zu tun ist, steht in der [Anleitung für Windows](docs/windows.md).
 
 **Im Browser:** `index.html` aus dem Release (oder aus dem CI-Artefakt `farbcode-loeser`) herunterladen und im Browser öffnen. Alles steckt in dieser einen Datei.
 
@@ -64,10 +66,12 @@ Beide Einstellungen speichert der Browser oder die App lokal auf deinem Gerät. 
 | `npm run test:e2e` | Browsertests am Produktionsbuild, benötigt Google Chrome |
 | `npm run lint` | ESLint |
 | `npm run build:macos` | macOS-App und `.dmg` nach `dist-macos/`, benötigt macOS mit Xcode Command Line Tools |
+| `npm run build:windows` | Windows-App und `.msi` nach `dist-windows/`, benötigt Windows mit .NET SDK ab Version 8 |
 | `npm run benchmark` | Löst alle 6.720 Codes mit beiden Strategien (unter einer Minute) |
 
 - [Architektur und Algorithmus](docs/architektur.md)
 - [macOS-App: Installation, Build, Signatur](docs/macos.md)
+- [Windows-App: Installation, Build, Signatur](docs/windows.md)
 - [Benchmark-Ergebnisse](docs/benchmark.md)
 - [Abnahme V1](docs/abnahme.md)
 - [Änderungen je Version](CHANGELOG.md)

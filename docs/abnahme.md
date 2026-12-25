@@ -34,6 +34,7 @@ Stand 25.12.2026, Linux, Node 22.24.0, Chromium: Lint, Typprüfung, Produktionsb
 - [ ] In Safari und Firefox öffnen (automatisiert nur in Chrome geprüft).
 - [ ] macOS-App aus dem heruntergeladenen `.dmg` in „Programme“ installieren, wie in der [Anleitung](macos.md) freigeben und ohne Internetverbindung eine Runde spielen.
 - [ ] Oberfläche mit dem Prototyp aus #17 vergleichen.
+- [ ] Windows-App aus dem heruntergeladenen `.msi` auf einem Windows-11-PC installieren (siehe [Anleitung](windows.md)), eine Runde spielen, Aussehen und Skalierung prüfen, deinstallieren.
 - [ ] In der macOS-App Dunkel und Symbole einschalten, App beenden und neu starten: Beides muss erhalten bleiben.
 - [ ] Prüfen, ob alle acht Farben gut unterscheidbar sind.
 
@@ -47,4 +48,4 @@ Stand 25.12.2026, Linux, Node 22.24.0, Chromium: Lint, Typprüfung, Produktionsb
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-4. Der Workflow „Release“ baut Web-Version und macOS-App und legt damit einen **Entwurf** unter GitHub Releases an. Entwurf prüfen und dort veröffentlichen.
+4. Der Workflow „Release“ baut Web-Version, macOS-App und Windows-Paket und legt damit einen **Entwurf** unter GitHub Releases an. Entwurf prüfen und dort veröffentlichen.

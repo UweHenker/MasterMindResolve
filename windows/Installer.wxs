@@ -41,7 +41,7 @@
 
     <ComponentGroup Id="App" Directory="INSTALLFOLDER">
       <Component>
-        <File Source="$(var.AppFiles)\Farbcode-Loeser.exe">
+        <File Id="AppExe" KeyPath="yes" Source="$(var.AppFiles)\Farbcode-Loeser.exe">
           <Shortcut
             Id="StartMenu"
             Directory="ProgramMenuFolder"
