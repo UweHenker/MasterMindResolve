@@ -2,11 +2,13 @@
 
 Du denkst dir einen geheimen Code aus fünf verschiedenen von acht Farben aus. Das Programm schlägt Codes vor, du bewertest sie mit schwarzen und weißen Steinen, und es findet deinen Code in höchstens sieben Versuchen, im Mittel in 5,2.
 
-Die App läuft vollständig im Browser, ohne Konto und ohne Server. Den geheimen Code gibst du nirgends ein.
+Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Den geheimen Code gibst du nirgends ein.
 
 ## Starten
 
-**Fertiger Build:** `index.html` aus dem Release (oder aus dem CI-Artefakt `farbcode-loeser`) herunterladen und im Browser öffnen. Alles steckt in dieser einen Datei.
+**macOS-App:** `Farbcode-Loeser-<Version>-universal.dmg` aus dem Release öffnen und die App in den Ordner „Programme“ ziehen. Läuft ab macOS 14 auf Apple Silicon und Intel. Die App ist noch nicht von Apple notarisiert; was beim ersten Start zu tun ist, steht in der [Anleitung für macOS](docs/macos.md).
+
+**Im Browser:** `index.html` aus dem Release (oder aus dem CI-Artefakt `farbcode-loeser`) herunterladen und im Browser öffnen. Alles steckt in dieser einen Datei.
 
 **Aus dem Quellcode:** Benötigt Node.js 22 (ab 22.22.2) oder 24 (ab 24.15).
 
@@ -55,9 +57,11 @@ In Zug 1 kommen Rot, Gelb und Grün im Code vor, aber jeweils an anderer Stelle:
 | `npm test` | Unit-Tests |
 | `npm run test:e2e` | Browsertests am Produktionsbuild, benötigt Google Chrome |
 | `npm run lint` | ESLint |
+| `npm run build:macos` | macOS-App und `.dmg` nach `dist-macos/`, benötigt macOS mit Xcode Command Line Tools |
 | `npm run benchmark` | Löst alle 6.720 Codes mit beiden Strategien (unter einer Minute) |
 
 - [Architektur und Algorithmus](docs/architektur.md)
+- [macOS-App: Installation, Build, Signatur](docs/macos.md)
 - [Benchmark-Ergebnisse](docs/benchmark.md)
 - [Abnahme V1](docs/abnahme.md)
 - [Änderungen je Version](CHANGELOG.md)

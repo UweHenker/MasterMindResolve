@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  entwurf:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Tag und Paketversion vergleichen
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:macos
+      - name: Runde in der gebauten App spielen
+        run: '"dist-macos/Farbcode-Löser.app/Contents/MacOS/farbcode-loeser" --smoke-test macos/smoke-test.js'
+      - name: Release-Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist-macos/*.dmg dist/index.html
+          --draft --verify-tag --title "Farbcode-Löser ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
