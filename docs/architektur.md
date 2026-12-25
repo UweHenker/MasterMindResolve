@@ -13,6 +13,12 @@
 
 Der geheime Code kommt im Spielzustand nicht vor. Trägt der Spieler ihn als Merkhilfe ein, bleibt er in der Oberfläche (`ownCode` in `src/ui/app.ts`); der Web Worker erhält nur den Verlauf aus Vorschlägen und Bewertungen. Nur der Test-Simulator in `tests/support` kennt ihn und ersetzt dort den bewertenden Spieler.
 
+## Darstellung und Einstellungen
+
+- **Farben:** `src/ui/colors.ts` ordnet den Farb-IDs 0 bis 7 Name, Kürzel, Farbwert und Symbol zu. Regeln und Löser kennen nur die IDs; eine neue Palette ändert dort nichts.
+- **Erscheinungsbild:** `src/ui/appearance.ts` setzt `data-theme` (`light` oder `dark`) und `data-symbols` am Wurzelelement. Alles Weitere regeln die Variablen in `styles.css`. Es wird nichts neu gezeichnet, eine begonnene Bewertung bleibt also stehen.
+- **Speicher:** `src/ui/preferences.ts` legt beide Einstellungen in `localStorage` ab. Ungültige Werte und ein gesperrter Speicher führen zum Standard: Systemeinstellung, keine Symbole.
+
 ## Technische Entscheidungen
 
 - **TypeScript und Vite ohne UI-Framework.** Die Oberfläche besteht aus zwei Ansichten und einem Dialog; ein Framework würde mehr Abhängigkeiten als Nutzen bringen.

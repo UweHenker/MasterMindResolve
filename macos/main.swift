@@ -20,7 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let configuration = WKWebViewConfiguration()
-    configuration.websiteDataStore = .nonPersistent()
+    // Dauerhaft, damit Erscheinungsbild und Symboloption einen Neustart überstehen.
+    configuration.websiteDataStore = .default()
     webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = self
 
@@ -32,8 +33,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     )
     window.title = appName
     window.contentMinSize = NSSize(width: 380, height: 480)
-    // Die Oberfläche ist hell gestaltet; Titelleiste passend dazu.
-    window.appearance = NSAppearance(named: .aqua)
     window.contentView = webView
     window.center()
     if smokeTest == nil { window.setFrameAutosaveName("Hauptfenster") }

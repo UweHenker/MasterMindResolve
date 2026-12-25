@@ -52,6 +52,11 @@ jobs:
       - run: npm run build:macos
       - name: Runde in der gebauten App spielen
         run: '"dist-macos/Farbcode-Löser.app/Contents/MacOS/farbcode-loeser" --smoke-test macos/smoke-test.js'
+      - name: Einstellungen überstehen einen Neustart der App
+        run: |
+          app="dist-macos/Farbcode-Löser.app/Contents/MacOS/farbcode-loeser"
+          "$app" --smoke-test macos/persistence-test.js
+          "$app" --smoke-test macos/persistence-test.js | grep "Speicher gefunden"
       - uses: actions/upload-artifact@v7
         with:
           name: farbcode-loeser-macos
