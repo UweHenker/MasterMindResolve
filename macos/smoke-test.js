@@ -1,6 +1,6 @@
 // Läuft in der Seite der gebauten App (siehe --smoke-test in main.swift):
 // falsche Bewertung, Korrektur, Lösung, neue Runde und Neustart.
-const secret = ['Violett', 'Gelb', 'Rot', 'Rosa', 'Grün'];
+const secret = ['Weiß', 'Grün', 'Rot', 'Grau', 'Blau'];
 const find = (selector) => document.querySelector(selector);
 
 async function waitFor(description, condition) {
@@ -31,8 +31,15 @@ function feedback(guess) {
 }
 
 function rate(scope, { black, white }, button) {
-  scope.querySelector(`[name=black][value="${black}"]`).click();
-  scope.querySelector(`[name=white][value="${white}"]`).click();
+  // Erst beide auf 0, damit die Summe unterwegs nie über 5 liegt.
+  for (const target of [{ black: 0, white: 0 }, { black, white }]) {
+    for (const [stone, count] of Object.entries(target)) {
+      const [less, more] = scope.querySelectorAll(`[data-stone=${stone}] .step`);
+      const value = () => Number(scope.querySelector(`[data-stone=${stone}] .value`).textContent);
+      while (value() > count) less.click();
+      while (value() < count) more.click();
+    }
+  }
   click(button, scope);
 }
 
@@ -50,7 +57,7 @@ await suggestion(2);
 click('Ändern');
 rate(find('dialog'), honest, 'Änderung übernehmen');
 
-if (!find('header .own-code').textContent.includes(secret.join(', '))) throw new Error('Eigener Code fehlt oben');
+if (!find('.reminder .own-code').textContent.includes(secret.join(', '))) throw new Error('Eigener Code fehlt oben');
 
 let turn = 1;
 let solved = false;
@@ -62,13 +69,13 @@ while (!solved) {
 await waitFor('Lösung', () => find('.current h2').textContent.startsWith('Gelöst'));
 if (rows() !== turn) throw new Error(`Verlauf hat ${rows()} statt ${turn} Züge`);
 
-click('Neue Runde');
+click('Noch einmal spielen');
 await waitFor('Startansicht', () => find('.intro button'));
 click('Runde starten');
 await suggestion(1);
 rate(find('.current'), honest, 'Bewertung bestätigen');
 await suggestion(2);
-click('Runde neu starten');
+click('Neues Spiel');
 click('Neu starten', find('dialog'));
 await suggestion(1);
 if (rows() !== 0) throw new Error('Neustart hat den Verlauf nicht geleert');

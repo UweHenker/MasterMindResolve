@@ -15,6 +15,17 @@ Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome: Lint, Typpr
 | Algorithmus, Oberfläche und Tests dokumentiert | README, `docs/` |
 | Tatsächliche Versuche für alle Codes ausgewiesen | [Benchmark](benchmark.md) |
 
+### Redesign (#17)
+
+Stand 25.12.2026, Linux, Node 22.24.0, Chromium: Lint, Typprüfung, Produktionsbuild, 75 Unit-Tests und 26 Browsertests (13 Abläufe, je Desktop und Mobilansicht) erfolgreich, Benchmark unverändert. Der macOS-Smoke-Test lief nur als Skript in Chromium; die App selbst baut und prüft die CI. Der Prototyp lag bei der Umsetzung nicht vor, Grundlage war die Beschreibung in #17.
+
+| Anforderung | Nachweis |
+|---|---|
+| Farbwerte, Symbole, Lesbarkeit | `colors.test.ts` |
+| Hell, Dunkel, System und Symbole, dauerhaft gespeichert | `preferences.test.ts`, Browsertests „merkt sich“ und „ohne lokalen Speicher“ |
+| Statusbereich, Verlauf, Code ausblenden | Browsertest „blendet den eigenen Code aus“ |
+| Beide Erscheinungsbilder barrierearm, kein seitliches Überlaufen | Browsertest „barrierearm“ (axe) |
+
 ## Manuell durch einen Menschen (offen)
 
 - [ ] `dist/index.html` per Doppelklick öffnen und eine Runde mit eigenem Code bis zur Lösung spielen.
@@ -22,6 +33,8 @@ Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome: Lint, Typpr
 - [ ] Auf einem echten Smartphone spielen.
 - [ ] In Safari und Firefox öffnen (automatisiert nur in Chrome geprüft).
 - [ ] macOS-App aus dem heruntergeladenen `.dmg` in „Programme“ installieren, wie in der [Anleitung](macos.md) freigeben und ohne Internetverbindung eine Runde spielen.
+- [ ] Oberfläche mit dem Prototyp aus #17 vergleichen.
+- [ ] In der macOS-App Dunkel und Symbole einschalten, App beenden und neu starten: Beides muss erhalten bleiben.
 - [ ] Prüfen, ob alle acht Farben gut unterscheidbar sind.
 
 ## Release v0.1.0 (vorbereitet, nicht veröffentlicht)

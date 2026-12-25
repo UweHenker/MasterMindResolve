@@ -31,7 +31,7 @@ func draw(pixels: Int) -> Data {
   NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185).fill()
   // Unterschiedliche Höhen: Die Suche grenzt den Code von links nach rechts ein.
   let bars: [(Int, CGFloat)] = [
-    (0xC4122F, 520), (0xF28C28, 430), (0xF7D000, 340), (0x5FD0C5, 250), (0xF8BCD4, 160),
+    (0xE53935, 520), (0xFDD835, 430), (0x2E7D32, 340), (0x1565FF, 250), (0xFFFFFF, 160),
   ]
   for (index, bar) in bars.enumerated() {
     color(bar.0).setFill()

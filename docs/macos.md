@@ -16,7 +16,7 @@
 
 **Upgrade:** App beenden, neue Version genauso nach „Programme“ ziehen und „Ersetzen“ wählen. Die installierte Version steht unter *Farbcode-Löser > Über Farbcode-Löser*. Ohne Notarisierung kann die Freigabe erneut nötig sein.
 
-**Deinstallieren:** App beenden und aus „Programme“ in den Papierkorb legen. Spielstände speichert sie nicht; macOS merkt sich nur die Fensterposition in `~/Library/Preferences/io.github.uwehenker.farbcode-loeser.plist`.
+**Deinstallieren:** App beenden und aus „Programme“ in den Papierkorb legen. Spielstände speichert sie nicht. Auf dem Mac bleiben die Fensterposition in `~/Library/Preferences/io.github.uwehenker.farbcode-loeser.plist` und die Einstellungen (Erscheinungsbild, Symbole) in den WebKit-Daten der App unter `~/Library/WebKit/io.github.uwehenker.farbcode-loeser`.
 
 ## Technik: native Hülle statt Tauri oder Electron
 
@@ -46,7 +46,9 @@ Der Smoke-Test spielt in der gebauten App eine Runde mit Korrektur und Neustart:
 "dist-macos/Farbcode-Löser.app/Contents/MacOS/farbcode-loeser" --smoke-test macos/smoke-test.js
 ```
 
-Die CI führt beides bei jedem Pull Request aus und stellt das `.dmg` als Artefakt `farbcode-loeser-macos` bereit. Bei einem Tag `v*` legt der Workflow „Release“ einen Release-Entwurf an.
+Ob Einstellungen einen Neustart der App überstehen, prüft `macos/persistence-test.js`: zweimal nacheinander auf dieselbe Weise ausführen, der zweite Lauf meldet „Speicher gefunden“.
+
+Die CI führt all das bei jedem Pull Request aus und stellt das `.dmg` als Artefakt `farbcode-loeser-macos` bereit. Bei einem Tag `v*` legt der Workflow „Release“ einen Release-Entwurf an.
 
 ## Signatur und Notarisierung
 

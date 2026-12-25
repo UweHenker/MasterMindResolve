@@ -34,9 +34,20 @@ async function readSuggestion(page: Page): Promise<Code> {
   return names.map((name) => NAMES.indexOf(name) as ColorId) as unknown as Code;
 }
 
+async function set(scope: Locator, stones: string, target: number): Promise<void> {
+  const value = scope.getByRole('spinbutton', { name: stones });
+  const steps = target - Number(await value.textContent());
+  const button = scope.getByRole('button', { name: `${stones} ${steps > 0 ? 'erhöhen' : 'verringern'}` });
+  for (let i = 0; i < Math.abs(steps); i++) await button.click();
+  await expect(value).toHaveText(String(target));
+}
+
 async function choose(scope: Locator, { black, white }: Feedback): Promise<void> {
-  await scope.getByRole('group', { name: 'Schwarz' }).getByRole('radio', { name: String(black) }).check();
-  await scope.getByRole('group', { name: 'Weiß' }).getByRole('radio', { name: String(white) }).check();
+  // Erst beide auf 0, damit die Summe unterwegs nie über 5 liegt.
+  await set(scope, 'Schwarze Steine', 0);
+  await set(scope, 'Weiße Steine', 0);
+  await set(scope, 'Schwarze Steine', black);
+  await set(scope, 'Weiße Steine', white);
 }
 
 async function rate(page: Page, feedback: Feedback): Promise<void> {
@@ -63,11 +74,11 @@ test('spielt eine ganze Runde und beginnt danach eine neue', async ({ page }) =>
   await expect(historyRows(page)).toHaveCount(turns);
   await expect(page.getByRole('button', { name: 'Bewertung bestätigen' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Neue Runde' }).click();
+  await page.getByRole('button', { name: 'Noch einmal spielen' }).click();
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await waitForSuggestion(page, 1);
   await expect(historyRows(page)).toHaveCount(0);
-  await expect(page.locator('.count')).toHaveText('6.720 mögliche Codes');
+  await expect(page.locator('.count')).toHaveText('Mögliche Codes6.720');
   expect(errors).toEqual([]);
 });
 
@@ -75,11 +86,15 @@ test('erklärt fehlende, unmögliche und zu große Bewertungen', async ({ page }
   await start(page);
   const message = page.locator('.current .message');
   await page.getByRole('button', { name: 'Bewertung bestätigen' }).click();
-  await expect(message).toContainText('Wähle je eine Zahl');
+  await expect(message).toContainText('Stelle ein');
   await rate(page, { black: 4, white: 1 });
   await expect(message).toContainText('4 Schwarz und 1 Weiß gibt es nicht');
-  await rate(page, { black: 4, white: 4 });
+  // Über 5 lässt sich gar nicht erst einstellen.
+  const more = page.getByRole('button', { name: 'Weiße Steine erhöhen' });
+  await expect(more).toHaveAttribute('aria-disabled', 'true');
+  await more.click({ force: true });
   await expect(message).toContainText('höchstens 5');
+  await expect(page.getByRole('spinbutton', { name: 'Weiße Steine' })).toHaveText('1');
   await rate(page, { black: 0, white: 1 });
   await expect(message).toContainText('mindestens 2');
   await expect(historyRows(page)).toHaveCount(0);
@@ -135,10 +150,10 @@ test('fragt vor dem Neustart nach', async ({ page }) => {
   await rate(page, { black: 1, white: 2 });
   await waitForSuggestion(page, 2);
   const dialog = page.getByRole('dialog');
-  await page.getByRole('button', { name: 'Runde neu starten' }).click();
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
   await dialog.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(historyRows(page)).toHaveCount(1);
-  await page.getByRole('button', { name: 'Runde neu starten' }).click();
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
   await dialog.getByRole('button', { name: 'Neu starten' }).click();
   await waitForSuggestion(page, 1);
   await expect(historyRows(page)).toHaveCount(0);
@@ -146,23 +161,24 @@ test('fragt vor dem Neustart nach', async ({ page }) => {
 
 test('ist allein mit der Tastatur bedienbar', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Einstellungen' }).focus();
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Space');
   }
-  await expect(slots(page)).toHaveText(['Ro', 'Or', 'Ge', 'Gr', 'Tü']);
-  await page.getByRole('button', { name: 'Rosa' }).focus();
+  await expect(slots(page)).toHaveText(['Ro', 'Ge', 'Gn', 'Bl', 'Vi']);
+  await page.getByRole('button', { name: 'Grau' }).focus();
   await page.keyboard.press('Tab'); // Auswahl leeren
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await waitForSuggestion(page, 1);
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Space'); // Schwarz 0
-  await page.keyboard.press('ArrowRight'); // Schwarz 1
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Space'); // Weiß 0
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight'); // Weiß 2
+  await page.keyboard.press('ArrowUp'); // Schwarz 1
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('Space'); // Weiß 1 über die Plus-Schaltfläche
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('2'); // Weiß 2
   await page.keyboard.press('Enter');
   await waitForSuggestion(page, 2);
   await expect(historyRows(page).locator('.numeric')).toHaveText(['1', '2', /\d/]);
@@ -191,7 +207,7 @@ test('zeigt den eigenen Code während der ganzen Runde oben an', async ({ page }
   await pick(page.locator('main'), SECRET);
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await waitForSuggestion(page, 1);
-  const own = page.locator('header .own-code');
+  const own = page.locator('.reminder .own-code');
   const ownText = SECRET.map((color) => COLORS[color].name).join(', ');
   await expect(own).toContainText(ownText);
   // Der erste Vorschlag bleibt derselbe wie ohne Eingabe.
@@ -200,7 +216,7 @@ test('zeigt den eigenen Code während der ganzen Runde oben an', async ({ page }
   await rate(page, evaluate(await readSuggestion(page), SECRET));
   await waitForSuggestion(page, 2);
   await page.setViewportSize({ width: 360, height: 400 });
-  await page.getByRole('button', { name: 'Runde neu starten' }).scrollIntoViewIfNeeded();
+  await page.getByText('Regeln und Farben').scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(own).toBeInViewport({ ratio: 1 });
   expect((await own.boundingBox())!.y).toBeLessThan(40);
@@ -210,13 +226,13 @@ test('zeigt den eigenen Code während der ganzen Runde oben an', async ({ page }
   await expect(dialog.locator('.own-code')).toContainText(ownText);
   await dialog.getByRole('button', { name: 'Abbrechen' }).click();
 
-  await page.getByRole('button', { name: 'Runde neu starten' }).click();
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
   await dialog.getByRole('button', { name: 'Neu starten' }).click();
   await waitForSuggestion(page, 1);
   await expect(own).toContainText(ownText);
   await solve(page, 1);
   await expect(own).toContainText(ownText);
-  await page.getByRole('button', { name: 'Neue Runde' }).click();
+  await page.getByRole('button', { name: 'Noch einmal spielen' }).click();
   await expect(page.locator('.slot:disabled')).toHaveCount(5);
 });
 
@@ -224,30 +240,30 @@ test('prüft die Eingabe des eigenen Codes', async ({ page }) => {
   await page.goto('/');
   const main = page.locator('main');
   await pick(main, SECRET);
-  await main.getByRole('button', { name: 'Blau' }).click();
+  await main.getByRole('button', { name: 'Violett' }).click();
   await expect(main.getByRole('status')).toContainText('Alle fünf Positionen sind belegt');
   // Eine entfernte Farbe macht genau ihre Position wieder frei.
-  await page.getByRole('button', { name: 'Position 2: Gelb entfernen' }).click();
+  await page.getByRole('button', { name: 'Position 2: Grün entfernen' }).click();
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await expect(main.getByRole('status')).toContainText('Es fehlt noch eine Farbe');
-  await main.getByRole('button', { name: 'Blau' }).click();
-  await expect(slots(page)).toHaveText(['Vi', 'Bl', 'Ro', 'Rs', 'Gr']);
+  await main.getByRole('button', { name: 'Violett' }).click();
+  await expect(slots(page)).toHaveText(['We', 'Vi', 'Ro', 'Ga', 'Bl']);
   await page.getByRole('button', { name: 'Auswahl leeren' }).click();
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await waitForSuggestion(page, 1);
-  await expect(page.locator('header .own-code')).toHaveCount(0);
+  await expect(page.locator('.reminder .own-code')).toHaveCount(0);
 
   // Während der Runde nachtragen und wieder entfernen.
   const dialog = page.getByRole('dialog');
   await page.getByRole('button', { name: 'Deinen Code eintragen' }).click();
   await pick(dialog, SECRET);
   await dialog.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.locator('header .own-code')).toContainText('Violett, Gelb, Rot, Rosa, Grün');
+  await expect(page.locator('.reminder .own-code')).toContainText('Weiß, Grün, Rot, Grau, Blau');
   await expect(heading(page, 'Vorschlag 1')).toBeVisible();
   await page.getByRole('button', { name: 'Code ändern' }).click();
   await dialog.getByRole('button', { name: 'Auswahl leeren' }).click();
   await dialog.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.locator('header .own-code')).toHaveCount(0);
+  await expect(page.locator('.reminder .own-code')).toHaveCount(0);
 });
 
 test('ist barrierearm und läuft nicht seitlich über', async ({ page }) => {
@@ -272,9 +288,94 @@ test('ist barrierearm und läuft nicht seitlich über', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const hidden = await history.evaluate((panel) => panel.scrollWidth - panel.clientWidth);
     expect(hidden, `Verlauf bei ${width}px`).toBe(0);
-    const header = await page.locator('header').evaluate((e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().height]);
-    expect(header, `Kopfzeile bei ${width}px`).toEqual([0, 60]);
+    for (const [selector, height] of [['header', 60], ['.reminder', 52]] as const) {
+      const bar = await page.locator(selector).evaluate((e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().height]);
+      expect(bar, `${selector} bei ${width}px`).toEqual([0, height]);
+    }
   }
   await page.getByRole('button', { name: 'Zug 1 ändern' }).click();
   await check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('radio', { name: 'Dunkel' }).check();
+  await page.getByRole('switch', { name: 'Symbole' }).check();
+  await check();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await check();
+  await page.getByRole('button', { name: 'Zug 1 ändern' }).click();
+  await check();
+});
+
+test('merkt sich Erscheinungsbild und Symbole', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await start(page);
+  const root = page.locator('html');
+  const symbols = page.locator('.current .swatch .icon');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(symbols.first()).toBeHidden();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  // Umschalten lässt eine begonnene Bewertung stehen.
+  await choose(page.locator('.current'), { black: 1, white: 2 });
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('radio', { name: 'Dunkel' }).check();
+  await page.getByRole('switch', { name: 'Symbole' }).check();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(symbols.first()).toBeVisible();
+  await expect(page.getByRole('spinbutton', { name: 'Weiße Steine' })).toHaveText('2');
+  await page.getByRole('button', { name: 'Bewertung bestätigen' }).click();
+  await waitForSuggestion(page, 2);
+  await expect(page.locator('.history .swatch .icon').first()).toBeVisible();
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.color-choice .icon').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Erscheinungsbild: Dunkel' }).click();
+  await expect(page.getByRole('button', { name: 'Erscheinungsbild: System' })).toBeFocused();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+});
+
+test('funktioniert ohne lokalen Speicher', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('gesperrt', 'SecurityError');
+      },
+    });
+  });
+  await start(page);
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('radio', { name: 'Dunkel' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('dialog')).toContainText('Der Speicher ist nicht verfügbar');
+});
+
+test('blendet den eigenen Code aus und zeigt den Stand der Runde', async ({ page }) => {
+  await page.goto('/');
+  await pick(page.locator('main'), SECRET);
+  await page.getByRole('button', { name: 'Runde starten' }).click();
+  await waitForSuggestion(page, 1);
+  await expect(page.locator('.status')).toContainText('Ausgeschlossen0 0 %');
+  await rate(page, evaluate(await readSuggestion(page), SECRET));
+  await waitForSuggestion(page, 2);
+  await expect(page.locator('.status')).toContainText('Versuch2');
+  await expect(page.locator('.status')).toContainText('Mögliche Codes1.920');
+  await expect(page.locator('.status')).toContainText('Ausgeschlossen4.800 71,4 %');
+
+  const own = page.locator('.reminder .own-code');
+  await page.getByRole('button', { name: 'Code ausblenden' }).click();
+  await expect(own).not.toContainText('Weiß');
+  await page.getByRole('button', { name: 'Zug 1 ändern' }).click();
+  await expect(page.getByRole('dialog').locator('.own-code')).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
+  await rate(page, evaluate(await readSuggestion(page), SECRET));
+  await waitForSuggestion(page, 3);
+  // Neuester Zug zuerst.
+  await expect(historyRows(page).locator('th')).toHaveText(['2', '1']);
+  await expect(own).not.toContainText('Weiß');
+  await page.getByRole('button', { name: 'Code einblenden' }).click();
+  await expect(own).toContainText('Weiß');
 });

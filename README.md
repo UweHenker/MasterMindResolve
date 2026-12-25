@@ -2,7 +2,7 @@
 
 Du denkst dir einen geheimen Code aus fünf verschiedenen von acht Farben aus. Das Programm schlägt Codes vor, du bewertest sie mit schwarzen und weißen Steinen, und es findet deinen Code in höchstens sieben Versuchen, im Mittel in 5,2.
 
-Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Deinen Code kannst du als Merkhilfe eintragen, dann steht er während der Runde immer oben. Das ist freiwillig: Die Vorschläge richten sich allein nach deinen Bewertungen.
+Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Deinen Code kannst du als Merkhilfe eintragen, dann steht er während der Runde immer oben und lässt sich ausblenden. Das ist freiwillig: Die Vorschläge richten sich allein nach deinen Bewertungen.
 
 ## Starten
 
@@ -21,31 +21,37 @@ Danach die angezeigte Adresse öffnen, normalerweise http://localhost:5173.
 
 ## Regeln
 
-- Ein Code besteht aus fünf **verschiedenen** Farben in fester Reihenfolge. Zur Wahl stehen Rot, Orange, Gelb, Grün, Türkis, Blau, Violett und Rosa. Das ergibt 8 × 7 × 6 × 5 × 4 = 6.720 Codes.
+- Ein Code besteht aus fünf **verschiedenen** Farben in fester Reihenfolge. Zur Wahl stehen Rot, Gelb, Grün, Blau, Violett, Braun, Weiß und Grau. Das ergibt 8 × 7 × 6 × 5 × 4 = 6.720 Codes.
 - **Schwarz:** Anzahl der Farben, die an der richtigen Position stehen.
 - **Weiß:** Anzahl der Farben, die im Code vorkommen, aber an einer anderen Position.
 - Jede Farbe zählt nur einmal. Bei 5 Schwarz ist der Code gefunden.
 
 ### Beispielrunde
 
-Geheimer Code: Violett, Gelb, Rot, Rosa, Grün.
+Geheimer Code: Weiß, Grün, Rot, Grau, Blau.
 
 | Zug | Vorschlag | Schwarz | Weiß | Noch möglich |
 |---:|---|---:|---:|---:|
-| 1 | Rot, Orange, Gelb, Grün, Türkis | 0 | 3 | 1.920 |
-| 2 | Orange, Rot, Grün, Blau, Violett | 0 | 3 | 462 |
-| 3 | Türkis, Rosa, Rot, Orange, Grün | 2 | 1 | 34 |
-| 4 | Rosa, Gelb, Blau, Orange, Rot | 1 | 2 | 4 |
-| 5 | Gelb, Violett, Rosa, Orange, Grün | 1 | 3 | 1 |
-| 6 | Violett, Gelb, Rot, Rosa, Grün | 5 | 0 | 1 |
+| 1 | Rot, Gelb, Grün, Blau, Violett | 0 | 3 | 1.920 |
+| 2 | Gelb, Rot, Blau, Braun, Weiß | 0 | 3 | 462 |
+| 3 | Violett, Grau, Rot, Gelb, Blau | 2 | 1 | 34 |
+| 4 | Grau, Grün, Braun, Gelb, Rot | 1 | 2 | 4 |
+| 5 | Grün, Weiß, Grau, Gelb, Blau | 1 | 3 | 1 |
+| 6 | Weiß, Grün, Rot, Grau, Blau | 5 | 0 | 1 |
 
-In Zug 1 kommen Rot, Gelb und Grün im Code vor, aber jeweils an anderer Stelle: 0 Schwarz, 3 Weiß.
+In Zug 1 kommen Rot, Grün und Blau im Code vor, aber jeweils an anderer Stelle: 0 Schwarz, 3 Weiß.
 
 ### Falsch bewertet?
 
 - Vor dem Bestätigen kannst du beide Zahlen beliebig ändern. Die App zeigt, wie viele Codes danach übrig bleiben.
 - Einen bestätigten Zug änderst du im Verlauf mit **Ändern**. Spätere Züge beruhen auf der alten Bewertung und werden dabei verworfen.
 - Passt eine Bewertung zu keinem Code mehr, lehnt die App sie ab und lässt den Verlauf unverändert. Der Fehler kann auch in einem früheren Zug stecken.
+
+## Darstellung
+
+Das Erscheinungsbild folgt dem System und lässt sich in der Kopfzeile oder unter **Einstellungen** fest auf Hell oder Dunkel stellen. Dort schaltest du auch Symbole auf den Farben ein: Rot ★, Gelb ▲, Grün ■, Blau ◆, Violett ♥, Braun +, Weiß ●, Grau ×. Ohne Symbole tragen kleine Felder ein Kürzel wie „Ro“, bei großen steht der Farbname dabei.
+
+Beide Einstellungen speichert der Browser oder die App lokal auf deinem Gerät. Ist der Speicher gesperrt, gelten sie bis zum Neuladen.
 
 ## Entwicklung
 
