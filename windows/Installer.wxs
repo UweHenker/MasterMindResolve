@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    Installiert ohne Administratorrechte für den angemeldeten Benutzer nach
+    %LocalAppData%\Programs. Der UpgradeCode darf sich nie ändern, sonst
+    erkennt eine neue Version die alte nicht mehr.
+  -->
+  <Package
+    Name="Farbcode-Löser"
+    Manufacturer="Uwe Henker"
+    Version="$(var.Version)"
+    UpgradeCode="6E0B1C9A-3B0C-4C5B-9C0E-5A7D2F4186B3"
+    Language="1031"
+    Codepage="1252"
+    Scope="perUserOrMachine"
+    Compressed="yes">
+    <SummaryInformation Description="Farbcode-Löser $(var.Version)" Codepage="1252" />
+    <MajorUpgrade
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="Eine neuere Version von Farbcode-Löser ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Windows 11 meldet dem Installer die Version 10.0, unterscheidbar nur am Build. -->
+    <Property Id="WINDOWSBUILD">
+      <RegistrySearch Id="WindowsBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR WINDOWSBUILD &gt;= 19041" Message="Farbcode-Löser benötigt Windows 11 oder ein aktuelles Windows 10." />
+
+    <Icon Id="AppIcon" SourceFile="app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/UweHenker/MasterMindResolve" />
+
+    <Feature Id="Main" Title="Farbcode-Löser">
+      <ComponentGroupRef Id="App" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Farbcode-Loeser" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="App" Directory="INSTALLFOLDER">
+      <Component>
+        <File Source="$(var.AppFiles)\Farbcode-Loeser.exe">
+          <Shortcut
+            Id="StartMenu"
+            Directory="ProgramMenuFolder"
+            Name="Farbcode-Löser"
+            Description="Findet deinen Farbcode anhand deiner Bewertungen"
+            Icon="AppIcon"
+            WorkingDirectory="INSTALLFOLDER"
+            Advertise="yes" />
+        </File>
+      </Component>
+      <Component><File Source="$(var.AppFiles)\Farbcode-Loeser.exe.config" /></Component>
+      <Component><File Source="$(var.AppFiles)\Microsoft.Web.WebView2.Core.dll" /></Component>
+      <Component><File Source="$(var.AppFiles)\Microsoft.Web.WebView2.WinForms.dll" /></Component>
+      <Component><File Source="$(var.AppFiles)\runtimes\win-x64\native\WebView2Loader.dll" /></Component>
+      <Component><File Source="$(var.WebFiles)\index.html" /></Component>
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+  </Package>
+</Wix>

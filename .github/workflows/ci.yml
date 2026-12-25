@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/practical-fermi-9454ij]
   pull_request:
 
 permissions:
@@ -61,3 +61,38 @@ jobs:
         with:
           name: farbcode-loeser-macos
           path: dist-macos/*.dmg
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:windows
+      - uses: actions/upload-artifact@v7
+        with:
+          name: farbcode-loeser-windows
+          path: dist-windows/*.msi
+
+  # Prüft das fertige Paket auf echtem Windows 11 (GitHub bietet es nur mit ARM an).
+  windows-installieren:
+    needs: windows
+    runs-on: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-latest, windows-11-arm]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: farbcode-loeser-windows
+          path: paket
+      - name: Installieren, spielen, neu starten, deinstallieren
+        run: ./windows/test-package.ps1 (Get-Item paket/*.msi)
