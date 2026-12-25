@@ -26,8 +26,9 @@
     </Property>
     <Launch Condition="Installed OR WINDOWSBUILD &gt;= 19041" Message="Farbcode-Löser benötigt Windows 11 oder ein aktuelles Windows 10." />
 
-    <Icon Id="AppIcon" SourceFile="app.ico" />
-    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <!-- ICE50 verlangt für die Kennung die Endung des Verknüpfungsziels. -->
+    <Icon Id="AppIcon.exe" SourceFile="app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/UweHenker/MasterMindResolve" />
 
@@ -47,7 +48,7 @@
             Directory="ProgramMenuFolder"
             Name="Farbcode-Löser"
             Description="Findet deinen Farbcode anhand deiner Bewertungen"
-            Icon="AppIcon"
+            Icon="AppIcon.exe"
             WorkingDirectory="INSTALLFOLDER"
             Advertise="yes" />
         </File>
