@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'dist-macos/', 'macos/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['dist/', 'dist-macos/', 'dist-windows/', 'macos/', 'test-results/', 'playwright-report/'] },
   js.configs.recommended,
   tseslint.configs.strict,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },

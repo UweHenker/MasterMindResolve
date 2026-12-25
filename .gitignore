@@ -5,3 +5,6 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 dist-macos/
+dist-windows/
+windows/bin/
+windows/obj/

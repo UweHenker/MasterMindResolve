@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>Version=$(AppVersion);AppFiles=$(AppFiles);WebFiles=$(WebFiles)</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Meldet nur, dass dieselbe Version ersetzt werden darf; das ist gewollt. -->
+    <SuppressIces>ICE61</SuppressIces>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Installer.wxs" />
+  </ItemGroup>
+</Project>

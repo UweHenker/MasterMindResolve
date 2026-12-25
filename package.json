@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "benchmark": "node scripts/benchmark.ts",
-    "build:macos": "scripts/build-macos.sh"
+    "build:macos": "scripts/build-macos.sh",
+    "build:windows": "npm run build && node scripts/build-windows.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

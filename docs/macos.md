@@ -29,7 +29,7 @@
 
 Die Größen für Tauri und Electron sind Erfahrungswerte, nicht mit diesem Projekt gemessen.
 
-Die App braucht nur ein Fenster für eine fertige HTML-Datei. Dafür genügt eine Swift-Datei, [`macos/main.swift`](../macos/main.swift). Tauri oder Electron würden sich lohnen, wenn auch Windows und Linux dazukommen sollen. Oberfläche und Löser sind unverändert der Web-Build, die Browser-Version bleibt davon unberührt.
+Die App braucht nur ein Fenster für eine fertige HTML-Datei. Dafür genügt eine Swift-Datei, [`macos/main.swift`](../macos/main.swift). Tauri oder Electron würden sich lohnen, wenn weitere Plattformen dazukommen sollen; für Windows genügt eine [ebenso kleine Hülle](windows.md). Oberfläche und Löser sind unverändert der Web-Build, die Browser-Version bleibt davon unberührt.
 
 ## Bauen
 
