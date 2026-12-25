@@ -7,6 +7,7 @@
 | `src/core` | Regeln, Bewertung, Kandidatenmenge, Strategie | nur sich selbst |
 | `src/game` | Spielzustand als unveränderliche Werte und reine Funktionen | `core` |
 | `src/ui` | Darstellung, Farbnamen, Web Worker | `core`, `game` |
+| `macos` | native Hülle für die [macOS-App](macos.md) | fertiger Web-Build |
 
 `tsconfig.core.json` prüft `core` und `game` ohne DOM- und Node-Typen. Ein Zugriff auf Browser-APIs in diesen Schichten bricht den Build ab.
 

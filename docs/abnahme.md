@@ -21,14 +21,17 @@ Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome, aus einer s
 - [ ] Einen Zug absichtlich falsch bewerten, später im Verlauf ändern und die Runde lösen.
 - [ ] Auf einem echten Smartphone spielen.
 - [ ] In Safari und Firefox öffnen (automatisiert nur in Chrome geprüft).
+- [ ] macOS-App aus dem heruntergeladenen `.dmg` in „Programme“ installieren, wie in der [Anleitung](macos.md) freigeben und ohne Internetverbindung eine Runde spielen.
 - [ ] Prüfen, ob alle acht Farben gut unterscheidbar sind.
 
 ## Release v0.1.0 (vorbereitet, nicht veröffentlicht)
 
 1. Manuelle Abnahme abschließen, Datum im [CHANGELOG](../CHANGELOG.md) eintragen und den Stand auf `main` bringen.
 2. Warten, bis die CI auf `main` grün ist.
-3. Auf `main` bauen und veröffentlichen, mit dem Abschnitt 0.1.0 aus dem CHANGELOG als Release Notes:
+3. Auf `main` den Tag setzen und pushen:
 
 ```bash
-npm ci && npm run build && gh release create v0.1.0 dist/index.html --title "Farbcode-Löser 0.1.0" --notes-file CHANGELOG.md
+git tag v0.1.0 && git push origin v0.1.0
 ```
+
+4. Der Workflow „Release“ baut Web-Version und macOS-App und legt damit einen **Entwurf** unter GitHub Releases an. Entwurf prüfen und dort veröffentlichen.
