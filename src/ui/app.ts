@@ -1,4 +1,4 @@
-import { ALL_CODES, type Code, type ColorId } from '../core/rules.ts';
+import { ALL_CODES, type Code } from '../core/rules.ts';
 import {
   candidatesBeforeTurn,
   correctFeedback,
@@ -6,25 +6,21 @@ import {
   failSuggestion,
   receiveSuggestion,
   retrySuggestion,
+  returnToStart,
   startRound,
   submitFeedback,
   type Session,
   type SessionResult,
   type Rejection,
 } from '../game/session.ts';
+import { codePicker } from './code-picker.ts';
 import { COLORS } from './colors.ts';
 import { h } from './dom.ts';
 import { formatCodes, formatNumber, ratingForm } from './rating.ts';
 import { createSolverClient } from './solver-client.ts';
-
-const COLOR_IDS = Object.keys(COLORS).map(Number) as ColorId[];
+import { COLOR_IDS, codeText, miniCode, swatch } from './swatch.ts';
 
 const attempts = (count: number): string => (count === 1 ? 'einem Versuch' : `${count} Versuchen`);
-
-function swatch(color: ColorId): HTMLElement {
-  const { label, fill, ink } = COLORS[color];
-  return h('span', { class: 'swatch', style: `--fill:${fill};--label:${ink}`, 'aria-hidden': 'true' }, label);
-}
 
 function codeRow(code: Code): HTMLElement {
   return h(
@@ -42,15 +38,11 @@ function codeRow(code: Code): HTMLElement {
   );
 }
 
-function codeText(code: Code): string {
-  return code.map((color) => COLORS[color].name).join(', ');
-}
-
 function rules(): HTMLElement {
   return h(
     'ol',
     { class: 'rules' },
-    h('li', {}, 'Denk dir fünf verschiedene Farben in fester Reihenfolge aus und notiere sie. Gib sie hier nicht ein.'),
+    h('li', {}, 'Denk dir fünf verschiedene Farben in fester Reihenfolge aus.'),
     h('li', {}, 'Vergleiche jeden Vorschlag mit deinem Code. Schwarz zählt richtige Farben an richtiger Position, Weiß richtige Farben an falscher Position.'),
     h('li', {}, 'Bestätige beide Zahlen. Bei 5 Schwarz ist dein Code gefunden.'),
   );
@@ -66,17 +58,20 @@ function palette(): HTMLElement {
 
 export function mountApp(root: HTMLElement): void {
   let session: Session = createSession();
+  // Reine Merkhilfe für die Anzeige: Weder Spielzustand noch Löser erhalten sie.
+  let ownCode: Code | null = null;
 
   const solver = createSolverClient(
     (id, guess) => update(receiveSuggestion(session, id, guess)),
     (id) => update(failSuggestion(session, id)),
   );
 
+  const header = h('header', { class: 'top' });
   const main = h('main', {});
   const announcer = h('p', { class: 'visually-hidden', role: 'status' });
   const dialog = h('dialog', { 'aria-labelledby': 'dialog-title', close: () => dialog.replaceChildren() });
   root.replaceChildren(
-    h('header', { class: 'top' }, h('h1', {}, 'Farbcode-Löser')),
+    header,
     main,
     announcer,
     dialog,
@@ -106,7 +101,11 @@ export function mountApp(root: HTMLElement): void {
     h('button', { type: 'button', click: () => dialog.close() }, 'Abbrechen');
 
   function requestRestart(): void {
-    if (session.phase === 'solved') return update(startRound(session));
+    if (session.phase === 'solved') {
+      // Zur nächsten Runde gehört ein neuer Code.
+      ownCode = null;
+      return update(returnToStart(session));
+    }
     openDialog(
       'Runde neu starten?',
       h('p', {}, 'Verlauf und Bewertungen dieser Runde gehen verloren.'),
@@ -142,6 +141,8 @@ export function mountApp(root: HTMLElement): void {
           : `Die Züge ${turnNumber + 1} bis ${session.history.length} beruhen auf der alten Bewertung und werden verworfen.`;
     openDialog(
       `Zug ${turnNumber} ändern`,
+      // Der Dialog verdeckt die Kopfzeile, daher steht der Code hier noch einmal.
+      ...(ownCode ? [ownCodeRow(ownCode)] : []),
       codeRow(turn.guess),
       h('p', {}, consequence),
       ratingForm({
@@ -155,17 +156,80 @@ export function mountApp(root: HTMLElement): void {
     );
   }
 
+  function ownCodeRow(code: Code): HTMLElement {
+    return h('p', { class: 'own-code' }, h('span', { class: 'own-code-label' }, 'Dein Code'), miniCode(code));
+  }
+
+  function openOwnCode(): void {
+    const picker = codePicker(ownCode);
+    openDialog(
+      ownCode ? 'Deinen Code ändern' : 'Deinen Code eintragen',
+      h('p', {}, 'Nur als Merkhilfe für dich. Die Vorschläge richten sich allein nach deinen Bewertungen.'),
+      picker.element,
+      h(
+        'div',
+        { class: 'actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'primary',
+            click: () => {
+              const code = picker.read();
+              if (code === 'incomplete') return;
+              ownCode = code;
+              dialog.close();
+              renderHeader();
+              header.querySelector('button')?.focus();
+            },
+          },
+          'Übernehmen',
+        ),
+        cancelButton(),
+      ),
+    );
+  }
+
+  function renderHeader(): void {
+    const playing = session.phase !== 'ready';
+    header.classList.toggle('has-code', playing && ownCode !== null);
+    header.replaceChildren(
+      h('h1', {}, 'Farbcode-Löser'),
+      ...(playing && ownCode ? [ownCodeRow(ownCode)] : []),
+      ...(playing
+        ? [
+            h(
+              'button',
+              { type: 'button', class: 'small', click: openOwnCode },
+              ownCode ? 'Code ändern' : 'Deinen Code eintragen',
+            ),
+          ]
+        : []),
+    );
+  }
+
   function readyView(): HTMLElement {
+    const picker = codePicker(ownCode);
     return h(
       'section',
       { class: 'intro' },
       h('h2', {}, 'Denk dir einen Code aus. Ich finde ihn.'),
       rules(),
-      h('h3', {}, 'Diese acht Farben stehen zur Wahl'),
-      palette(),
+      h('h3', {}, 'Dein Code als Merkhilfe (freiwillig)'),
+      h('p', {}, 'Tippe die Farben in deiner Reihenfolge an. Sie stehen dann während der Runde oben. Die Vorschläge richten sich allein nach deinen Bewertungen.'),
+      picker.element,
       h(
         'button',
-        { type: 'button', class: 'primary', click: () => update(startRound(session)) },
+        {
+          type: 'button',
+          class: 'primary',
+          click: () => {
+            const code = picker.read();
+            if (code === 'incomplete') return;
+            ownCode = code;
+            update(startRound(session));
+          },
+        },
         'Runde starten',
       ),
     );
@@ -247,8 +311,7 @@ export function mountApp(root: HTMLElement): void {
         h(
           'td',
           {},
-          h('span', { class: 'mini-code' }, ...guess.map(swatch)),
-          h('span', { class: 'visually-hidden' }, codeText(guess)),
+          miniCode(guess),
         ),
         h('td', { class: 'numeric' }, String(feedback.black)),
         h('td', { class: 'numeric' }, String(feedback.white)),
@@ -302,6 +365,7 @@ export function mountApp(root: HTMLElement): void {
   }
 
   function render(): void {
+    renderHeader();
     if (session.phase === 'ready') {
       main.replaceChildren(readyView());
       return;
@@ -328,7 +392,7 @@ export function mountApp(root: HTMLElement): void {
     announcer.textContent = announcement();
     // Das Neuzeichnen entfernt das fokussierte Element; so geht es beim Zug weiter.
     main.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true });
-    if (session.phase !== 'computing' && main.getBoundingClientRect().top < 0) {
+    if (session.phase !== 'computing' && main.getBoundingClientRect().top < header.offsetHeight - 1) {
       main.scrollIntoView({ block: 'start' });
     }
   }

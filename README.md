@@ -2,7 +2,7 @@
 
 Du denkst dir einen geheimen Code aus fünf verschiedenen von acht Farben aus. Das Programm schlägt Codes vor, du bewertest sie mit schwarzen und weißen Steinen, und es findet deinen Code in höchstens sieben Versuchen, im Mittel in 5,2.
 
-Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Den geheimen Code gibst du nirgends ein.
+Die App läuft im Browser oder als macOS-App, ohne Konto und ohne Server. Deinen Code kannst du als Merkhilfe eintragen, dann steht er während der Runde immer oben. Das ist freiwillig: Die Vorschläge richten sich allein nach deinen Bewertungen.
 
 ## Starten
 

@@ -10,6 +10,7 @@ import {
   failSuggestion,
   receiveSuggestion,
   retrySuggestion,
+  returnToStart,
   startRound,
   submitFeedback,
   type Session,
@@ -98,6 +99,13 @@ describe('Rundenablauf', () => {
     const restarted = startRound(playTurns(2));
     expect(restarted).toMatchObject({ phase: 'computing', history: [], suggestion: null });
     expect(restarted.candidates).toHaveLength(6720);
+  });
+
+  it('kehrt zur Startansicht zurück und verwirft offene Berechnungen', () => {
+    const computing = rate(begin());
+    const ready = returnToStart(computing);
+    expect(ready).toMatchObject({ phase: 'ready', history: [], suggestion: null });
+    expect(receiveSuggestion(startRound(ready), computing.requestId, SECRET).suggestion).toBeNull();
   });
 
   it('kann nach einem Rechenfehler ohne Verlust weitermachen', () => {

@@ -2,7 +2,7 @@
 
 ## Automatisch geprüft
 
-Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome, aus einer sauberen Kopie des Quellcodes mit `npm ci`: Lint, Typprüfung, Produktionsbuild, 57 Unit-Tests und 16 Browsertests (8 Abläufe, je Desktop und Mobilansicht) erfolgreich. Der Benchmark löst 6.720 von 6.720 Codes.
+Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome: Lint, Typprüfung, Produktionsbuild, 58 Unit-Tests und 20 Browsertests (10 Abläufe, je Desktop und Mobilansicht) erfolgreich. Der Benchmark löst 6.720 von 6.720 Codes.
 
 | Anforderung aus dem Epic (#1) | Nachweis |
 |---|---|
@@ -11,7 +11,7 @@ Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome, aus einer s
 | Widersprüche werden erkannt und sind korrigierbar | `candidates.test.ts`, `session.test.ts`, Browsertest „meldet Widersprüche“ |
 | Verlauf, Restkandidaten, Neustart | Browsertests „ganze Runde“ und „fragt vor dem Neustart nach“ |
 | Desktop, Mobilansicht, Tastatur, Barrierefreiheit | Browsertests „allein mit der Tastatur“ und „barrierearm“ (axe) |
-| Geheimcode wird nie eingegeben oder gespeichert | Spielzustand in `src/game/session.ts` hat kein Feld dafür |
+| Der Löser kennt den Geheimcode nicht; die Eingabe ist nur Merkhilfe (#15) | Spielzustand in `src/game/session.ts` hat kein Feld dafür, Browsertest „zeigt den eigenen Code“ |
 | Algorithmus, Oberfläche und Tests dokumentiert | README, `docs/` |
 | Tatsächliche Versuche für alle Codes ausgewiesen | [Benchmark](benchmark.md) |
 
