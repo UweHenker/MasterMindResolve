@@ -15,6 +15,10 @@ Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome: Lint, Typpr
 | Algorithmus, Oberfläche und Tests dokumentiert | README, `docs/` |
 | Tatsächliche Versuche für alle Codes ausgewiesen | [Benchmark](benchmark.md) |
 
+### Windows-Paket
+
+Stand 25.12.2026, CI unter Windows Server und Windows 11 (ARM, x64-Emulation): `windows/test-package.ps1` installiert das `.msi`, spielt eine Runde mit Korrektur, findet Gespeichertes nach einem Neustart wieder und deinstalliert rückstandsfrei bis auf die Einstellungen. Nicht geprüft: Aussehen des Fensters, SmartScreen und ein Windows-11-PC mit x64-Prozessor.
+
 ### Redesign (#17)
 
 Stand 25.12.2026, Linux, Node 22.24.0, Chromium: Lint, Typprüfung, Produktionsbuild, 75 Unit-Tests und 26 Browsertests (13 Abläufe, je Desktop und Mobilansicht) erfolgreich, Benchmark unverändert. Der macOS-Smoke-Test lief nur als Skript in Chromium; die App selbst baut und prüft die CI. Der Prototyp lag bei der Umsetzung nicht vor, Grundlage war die Beschreibung in #17.
