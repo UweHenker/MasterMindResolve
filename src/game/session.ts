@@ -56,6 +56,11 @@ export function startRound(session: Session): Session {
   return { ...createSession(), phase: 'computing', requestId: session.requestId + 1 };
 }
 
+/** Kehrt zur Startansicht zurück; laufende Berechnungen werden damit ungültig. */
+export function returnToStart(session: Session): Session {
+  return { ...createSession(), requestId: session.requestId + 1 };
+}
+
 /** Übernimmt einen berechneten Vorschlag; veraltete Antworten bleiben wirkungslos. */
 export function receiveSuggestion(session: Session, requestId: number, guess: Code): Session {
   if (session.phase !== 'computing' || requestId !== session.requestId) return session;

@@ -40,12 +40,17 @@ const rows = () => document.querySelectorAll('.history tbody tr').length;
 
 // WebKit meldet die Seite als geladen, bevor das Modulskript gelaufen ist.
 await waitFor('Startansicht', () => find('.intro button'));
+for (const name of secret) {
+  [...document.querySelectorAll('.color-choice')].find((b) => b.textContent.endsWith(name)).click();
+}
 click('Runde starten');
 const honest = feedback(await suggestion(1));
 rate(find('.current'), { black: honest.black + 1, white: honest.white - 1 }, 'Bewertung bestätigen');
 await suggestion(2);
 click('Ändern');
 rate(find('dialog'), honest, 'Änderung übernehmen');
+
+if (!find('header .own-code').textContent.includes(secret.join(', '))) throw new Error('Eigener Code fehlt oben');
 
 let turn = 1;
 let solved = false;
@@ -58,6 +63,8 @@ await waitFor('Lösung', () => find('.current h2').textContent.startsWith('Gelö
 if (rows() !== turn) throw new Error(`Verlauf hat ${rows()} statt ${turn} Züge`);
 
 click('Neue Runde');
+await waitFor('Startansicht', () => find('.intro button'));
+click('Runde starten');
 await suggestion(1);
 rate(find('.current'), honest, 'Bewertung bestätigen');
 await suggestion(2);

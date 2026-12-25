@@ -5,6 +5,7 @@
 Erste Version des Farbcode-Lösers.
 
 - Findet jeden Code aus fünf verschiedenen von acht Farben in höchstens sieben Versuchen, im Mittel in 5,23 (alle 6.720 Codes geprüft).
+- Zeigt auf Wunsch deinen eigenen Code während der Runde in der obersten Zeile. Der Löser verwendet ihn nicht.
 - Zeigt nach jeder Bewertung, wie viele Codes noch möglich sind.
 - Erkennt unmögliche und widersprüchliche Bewertungen und erklärt, was zu tun ist.
 - Frühere Bewertungen lassen sich im Verlauf ändern.

@@ -11,7 +11,7 @@
 
 `tsconfig.core.json` prüft `core` und `game` ohne DOM- und Node-Typen. Ein Zugriff auf Browser-APIs in diesen Schichten bricht den Build ab.
 
-Der geheime Code kommt im Spielzustand nicht vor. Nur der Test-Simulator in `tests/support` kennt ihn und ersetzt dort den bewertenden Spieler.
+Der geheime Code kommt im Spielzustand nicht vor. Trägt der Spieler ihn als Merkhilfe ein, bleibt er in der Oberfläche (`ownCode` in `src/ui/app.ts`); der Web Worker erhält nur den Verlauf aus Vorschlägen und Bewertungen. Nur der Test-Simulator in `tests/support` kennt ihn und ersetzt dort den bewertenden Spieler.
 
 ## Technische Entscheidungen
 

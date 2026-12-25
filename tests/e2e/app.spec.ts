@@ -11,6 +11,13 @@ const heading = (page: Page, name: string | RegExp): Locator =>
   page.getByRole('heading', { level: 2, name });
 const historyRows = (page: Page): Locator => page.locator('.history tbody tr');
 
+const slots = (page: Page): Locator => page.locator('.slot .swatch');
+
+async function pick(scope: Locator, code: Code): Promise<void> {
+  const colors = scope.getByRole('group', { name: 'Farben' });
+  for (const color of code) await colors.getByRole('button', { name: COLORS[color].name }).click();
+}
+
 async function start(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'Runde starten' }).click();
@@ -57,6 +64,7 @@ test('spielt eine ganze Runde und beginnt danach eine neue', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Bewertung bestätigen' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Neue Runde' }).click();
+  await page.getByRole('button', { name: 'Runde starten' }).click();
   await waitForSuggestion(page, 1);
   await expect(historyRows(page)).toHaveCount(0);
   await expect(page.locator('.count')).toHaveText('6.720 mögliche Codes');
@@ -138,6 +146,13 @@ test('fragt vor dem Neustart nach', async ({ page }) => {
 
 test('ist allein mit der Tastatur bedienbar', async ({ page }) => {
   await page.goto('/');
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+  }
+  await expect(slots(page)).toHaveText(['Ro', 'Or', 'Ge', 'Gr', 'Tü']);
+  await page.getByRole('button', { name: 'Rosa' }).focus();
+  await page.keyboard.press('Tab'); // Auswahl leeren
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await waitForSuggestion(page, 1);
@@ -171,6 +186,70 @@ test('bleibt nach einem Fehler der Berechnung bedienbar', async ({ page }) => {
   await waitForSuggestion(page, 1);
 });
 
+test('zeigt den eigenen Code während der ganzen Runde oben an', async ({ page }) => {
+  await page.goto('/');
+  await pick(page.locator('main'), SECRET);
+  await page.getByRole('button', { name: 'Runde starten' }).click();
+  await waitForSuggestion(page, 1);
+  const own = page.locator('header .own-code');
+  const ownText = SECRET.map((color) => COLORS[color].name).join(', ');
+  await expect(own).toContainText(ownText);
+  // Der erste Vorschlag bleibt derselbe wie ohne Eingabe.
+  expect(await readSuggestion(page)).toEqual([0, 1, 2, 3, 4]);
+
+  await rate(page, evaluate(await readSuggestion(page), SECRET));
+  await waitForSuggestion(page, 2);
+  await page.setViewportSize({ width: 360, height: 400 });
+  await page.getByRole('button', { name: 'Runde neu starten' }).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(own).toBeInViewport({ ratio: 1 });
+  expect((await own.boundingBox())!.y).toBeLessThan(40);
+
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Zug 1 ändern' }).click();
+  await expect(dialog.locator('.own-code')).toContainText(ownText);
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+
+  await page.getByRole('button', { name: 'Runde neu starten' }).click();
+  await dialog.getByRole('button', { name: 'Neu starten' }).click();
+  await waitForSuggestion(page, 1);
+  await expect(own).toContainText(ownText);
+  await solve(page, 1);
+  await expect(own).toContainText(ownText);
+  await page.getByRole('button', { name: 'Neue Runde' }).click();
+  await expect(page.locator('.slot:disabled')).toHaveCount(5);
+});
+
+test('prüft die Eingabe des eigenen Codes', async ({ page }) => {
+  await page.goto('/');
+  const main = page.locator('main');
+  await pick(main, SECRET);
+  await main.getByRole('button', { name: 'Blau' }).click();
+  await expect(main.getByRole('status')).toContainText('Alle fünf Positionen sind belegt');
+  // Eine entfernte Farbe macht genau ihre Position wieder frei.
+  await page.getByRole('button', { name: 'Position 2: Gelb entfernen' }).click();
+  await page.getByRole('button', { name: 'Runde starten' }).click();
+  await expect(main.getByRole('status')).toContainText('Es fehlt noch eine Farbe');
+  await main.getByRole('button', { name: 'Blau' }).click();
+  await expect(slots(page)).toHaveText(['Vi', 'Bl', 'Ro', 'Rs', 'Gr']);
+  await page.getByRole('button', { name: 'Auswahl leeren' }).click();
+  await page.getByRole('button', { name: 'Runde starten' }).click();
+  await waitForSuggestion(page, 1);
+  await expect(page.locator('header .own-code')).toHaveCount(0);
+
+  // Während der Runde nachtragen und wieder entfernen.
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Deinen Code eintragen' }).click();
+  await pick(dialog, SECRET);
+  await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.locator('header .own-code')).toContainText('Violett, Gelb, Rot, Rosa, Grün');
+  await expect(heading(page, 'Vorschlag 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Code ändern' }).click();
+  await dialog.getByRole('button', { name: 'Auswahl leeren' }).click();
+  await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.locator('header .own-code')).toHaveCount(0);
+});
+
 test('ist barrierearm und läuft nicht seitlich über', async ({ page }) => {
   const check = async (): Promise<void> => {
     const { violations } = await new AxeBuilder({ page }).analyze();
@@ -181,6 +260,7 @@ test('ist barrierearm und läuft nicht seitlich über', async ({ page }) => {
     expect(overflow).toBe(0);
   };
   await page.goto('/');
+  await pick(page.locator('main'), SECRET);
   await check();
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await waitForSuggestion(page, 1);
@@ -192,6 +272,8 @@ test('ist barrierearm und läuft nicht seitlich über', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const hidden = await history.evaluate((panel) => panel.scrollWidth - panel.clientWidth);
     expect(hidden, `Verlauf bei ${width}px`).toBe(0);
+    const header = await page.locator('header').evaluate((e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().height]);
+    expect(header, `Kopfzeile bei ${width}px`).toEqual([0, 60]);
   }
   await page.getByRole('button', { name: 'Zug 1 ändern' }).click();
   await check();
