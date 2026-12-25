@@ -1,0 +1,7 @@
+{
+  // Prüft Kernlogik und Spielzustand ohne DOM- und Node-Typen: Ein Zugriff
+  // auf Browser-APIs in diesen Schichten ist damit ein Compilerfehler.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["src/core", "src/game"]
+}

@@ -1,0 +1,34 @@
+# Abnahme V1
+
+## Automatisch geprüft
+
+Stand 25.12.2026, macOS (Apple M1 Max), Node 22.23.5, Google Chrome, aus einer sauberen Kopie des Quellcodes mit `npm ci`: Lint, Typprüfung, Produktionsbuild, 57 Unit-Tests und 16 Browsertests (8 Abläufe, je Desktop und Mobilansicht) erfolgreich. Der Benchmark löst 6.720 von 6.720 Codes.
+
+| Anforderung aus dem Epic (#1) | Nachweis |
+|---|---|
+| Jeder zulässige Geheimcode ist lösbar | `npm run benchmark` |
+| Fünf schwarze Steine bestätigen die Lösung | `session.test.ts`, Browsertest „spielt eine ganze Runde“ |
+| Widersprüche werden erkannt und sind korrigierbar | `candidates.test.ts`, `session.test.ts`, Browsertest „meldet Widersprüche“ |
+| Verlauf, Restkandidaten, Neustart | Browsertests „ganze Runde“ und „fragt vor dem Neustart nach“ |
+| Desktop, Mobilansicht, Tastatur, Barrierefreiheit | Browsertests „allein mit der Tastatur“ und „barrierearm“ (axe) |
+| Geheimcode wird nie eingegeben oder gespeichert | Spielzustand in `src/game/session.ts` hat kein Feld dafür |
+| Algorithmus, Oberfläche und Tests dokumentiert | README, `docs/` |
+| Tatsächliche Versuche für alle Codes ausgewiesen | [Benchmark](benchmark.md) |
+
+## Manuell durch einen Menschen (offen)
+
+- [ ] `dist/index.html` per Doppelklick öffnen und eine Runde mit eigenem Code bis zur Lösung spielen.
+- [ ] Einen Zug absichtlich falsch bewerten, später im Verlauf ändern und die Runde lösen.
+- [ ] Auf einem echten Smartphone spielen.
+- [ ] In Safari und Firefox öffnen (automatisiert nur in Chrome geprüft).
+- [ ] Prüfen, ob alle acht Farben gut unterscheidbar sind.
+
+## Release v0.1.0 (vorbereitet, nicht veröffentlicht)
+
+1. Manuelle Abnahme abschließen, Datum im [CHANGELOG](../CHANGELOG.md) eintragen und den Stand auf `main` bringen.
+2. Warten, bis die CI auf `main` grün ist.
+3. Auf `main` bauen und veröffentlichen, mit dem Abschnitt 0.1.0 aus dem CHANGELOG als Release Notes:
+
+```bash
+npm ci && npm run build && gh release create v0.1.0 dist/index.html --title "Farbcode-Löser 0.1.0" --notes-file CHANGELOG.md
+```
