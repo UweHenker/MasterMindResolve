@@ -1,0 +1,14 @@
+Farbcode-Löser installieren
+
+1. Ziehe "Farbcode-Löser" auf den Ordner "Programme" in diesem Fenster.
+2. Wirf dieses Abbild im Finder aus.
+3. Starte die App aus dem Ordner "Programme".
+
+Diese Version ist nicht von Apple notarisiert. Beim ersten Start meldet macOS
+deshalb, dass die App nicht überprüft werden konnte. Wenn du der Quelle
+vertraust: Schließe die Meldung, öffne Systemeinstellungen > Datenschutz &
+Sicherheit und wähle dort bei Farbcode-Löser "Dennoch öffnen". Das gilt nur
+für diese App; schalte Gatekeeper dafür nicht ab.
+
+Upgrade:        Neue Version genauso in "Programme" ziehen und "Ersetzen" wählen.
+Deinstallation: App beenden und aus "Programme" in den Papierkorb legen.
